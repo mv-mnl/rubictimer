@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#111418" />
+    <title>Rubik Timer</title>
+  </head>
+  <body>
+    <header class="toolbar">
+      <label>
+        Evento
+        <select id="event-select"></select>
+      </label>
+      <label>
+        Sesión
+        <select id="session-select"></select>
+      </label>
+      <button id="new-session" type="button" title="Nueva sesión">＋</button>
+      <button id="delete-session" type="button" title="Borrar sesión">🗑</button>
+      <label class="toggle">
+        <input id="inspection-toggle" type="checkbox" />
+        Inspección WCA
+      </label>
+      <label>
+        Práctica
+        <select
+          id="practice-select"
+          title="Práctica por fases: pulsa una tecla al terminar cada fase"
+        >
+          <option value="">Timer normal</option>
+        </select>
+      </label>
+      <label
+        id="phase-pause-label"
+        title="Tras cerrar cada fase el reloj se congela este tiempo (no cuenta) para que vuelvas al cubo"
+        hidden
+      >
+        Pausa entre fases
+        <select id="phase-pause">
+          <option value="0">Sin pausa</option>
+          <option value="500">0.5 s</option>
+          <option value="1000">1 s</option>
+          <option value="1500">1.5 s</option>
+          <option value="2000">2 s</option>
+          <option value="3000">3 s</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button id="export-btn" type="button">Exportar</button>
+      <button id="import-btn" type="button">Importar</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden />
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <div id="scramble" class="scramble"></div>
+        <div
+          id="cube-preview"
+          class="cube-preview"
+          title="Así debe quedar tu cubo tras el scramble (blanco arriba, verde al frente)"
+        ></div>
+        <div id="timer-area" class="timer-area">
+          <div id="time" class="time" data-tone="idle">0.00</div>
+          <div id="phase-line" class="phase-line"></div>
+          <div id="hint" class="hint">Mantén pulsada la barra espaciadora</div>
+        </div>
+        <div id="last-actions" class="last-actions">
+          <button type="button" data-penalty="none">OK</button>
+          <button type="button" data-penalty="+2">+2</button>
+          <button type="button" data-penalty="DNF">DNF</button>
+          <button type="button" data-action="delete" title="Borrar último solve">✕</button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section id="practice" class="practice" hidden></section>
+        <section id="stats" class="stats"></section>
+        <section id="trend" class="trend-panel"></section>
+        <section class="history-wrap">
+          <table class="history">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>tiempo</th>
+                <th>ao5</th>
+                <th>ao12</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

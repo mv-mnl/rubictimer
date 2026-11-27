@@ -1,0 +1,901 @@
+:root {
+  --bg: #111418;
+  --panel: #1a1e24;
+  --border: #2a3038;
+  --text: #e6e9ee;
+  --muted: #8a93a0;
+  --accent: #4ea1ff;
+  --red: #ff5a5a;
+  --green: #3ddc84;
+  --orange: #ffb347;
+  /* Fases: paleta categórica validada (CVD) sobre el fondo oscuro */
+  --phase-1: #338ced;
+  --phase-2: #e76624;
+  --phase-3: #00a888;
+  --phase-4: #9887ef;
+  /* Gráfica de evolución */
+  --series-ao5: #338ced;
+  --series-ao12: #e76624;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.toolbar label[hidden] {
+  display: none;
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+/* ---------- Layout ---------- */
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  min-height: 0;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scramble {
+  padding: 20px 24px 0;
+  font-size: clamp(16px, 2.2vw, 24px);
+  text-align: center;
+  line-height: 1.5;
+  word-spacing: 0.25em;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.timer-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  min-height: 240px;
+}
+
+.time {
+  font-size: clamp(64px, 16vw, 180px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  transition: color 80ms;
+}
+
+.time[data-tone='holding'],
+.time[data-tone='danger'] {
+  color: var(--red);
+}
+.time[data-tone='ready'] {
+  color: var(--green);
+}
+.time[data-tone='inspecting'] {
+  color: var(--accent);
+}
+.time[data-tone='warning'] {
+  color: var(--orange);
+}
+/* Pausa entre fases: reloj congelado, no cuenta */
+.time[data-tone='paused'] {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 1.2em;
+}
+
+.last-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 0 24px;
+}
+
+.last-actions[hidden] {
+  display: none;
+}
+
+.last-actions button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.stats {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.tile-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tile-value {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tile-best {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tile-best b {
+  color: var(--green);
+  font-weight: 500;
+}
+
+.stats table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats th {
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 12px;
+  text-align: right;
+}
+
+.stats th:first-child,
+.stats td:first-child {
+  text-align: left;
+}
+
+.stats td {
+  text-align: right;
+  padding: 3px 0;
+}
+
+.stats td:first-child {
+  color: var(--muted);
+}
+
+.stats .summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.stats .summary dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.stats .summary dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-wrap {
+  flex: none;
+}
+
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: normal;
+  text-align: right;
+  padding: 6px 8px;
+}
+
+.history td {
+  text-align: right;
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.history td:first-child,
+.history th:first-child {
+  color: var(--muted);
+  text-align: left;
+}
+
+.history td.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 8px;
+  border-top: none;
+}
+
+.history .time-cell {
+  font-weight: 600;
+}
+
+.history .row-actions {
+  white-space: nowrap;
+}
+
+.history .row-actions button {
+  padding: 0 6px;
+  font-size: 12px;
+  margin-left: 2px;
+}
+
+.history .row-actions button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Vista del cubo tras el scramble ---------- */
+
+.cube-preview {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px 0;
+}
+
+.cube-preview[hidden] {
+  display: none;
+}
+
+.cube-preview svg {
+  width: min(260px, 70vw);
+  height: auto;
+}
+
+.cube-preview .sticker {
+  stroke: #111418;
+  stroke-width: 1.2;
+}
+
+/* ---------- Práctica por fases ---------- */
+
+.phase-line {
+  min-height: 1.6em;
+  font-size: clamp(14px, 2vw, 20px);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 16px;
+}
+
+.phase-line b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.phase-line .next {
+  color: var(--accent);
+}
+
+.practice {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.practice[hidden] {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.phase-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.phase {
+  --c: var(--phase-1);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.phase[data-phase='2'] {
+  --c: var(--phase-2);
+}
+.phase[data-phase='3'] {
+  --c: var(--phase-3);
+}
+.phase[data-phase='4'] {
+  --c: var(--phase-4);
+}
+
+.phase.focus {
+  border-color: var(--text);
+}
+
+.focus-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.spark-wrap {
+  display: flex;
+  margin-left: auto;
+}
+
+.spark {
+  width: 64px;
+  height: 18px;
+  overflow: visible;
+}
+
+.spark polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.spark circle {
+  fill: var(--c);
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+
+.phase-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phase .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+
+.phase .name {
+  font-weight: 600;
+}
+
+.phase .mean {
+  min-width: 4.2em;
+  text-align: right;
+}
+
+.phase .mean {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  margin: 6px 0 5px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.track .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--c);
+  transition: width 300ms ease;
+}
+
+.track .ref {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+  opacity: 0.7;
+}
+
+.phase-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.phase-meta b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.phase-meta .share {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin: 6px 2px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.legend span::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.legend-fill::before {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--phase-1),
+    var(--phase-2),
+    var(--phase-3),
+    var(--phase-4)
+  );
+}
+
+.legend-ref::before {
+  width: 2px;
+  height: 11px;
+  background: var(--text);
+  opacity: 0.7;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.totals dt,
+.trend-panel .chart-empty {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro {
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.intro p {
+  margin: 0 0 8px;
+}
+
+kbd {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress span {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.progress span.on {
+  background: var(--accent);
+}
+
+.progress small {
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.practice .advice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  background: var(--panel);
+  border-radius: 6px;
+  line-height: 1.45;
+}
+
+.practice .advice.ok {
+  border-left-color: var(--green);
+}
+
+.practice .advice strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.practice .advice p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.practice .advice .advice-why {
+  color: var(--text);
+}
+
+/* ---------- Diferencias por fase bajo el timer ---------- */
+
+.phase-line .delta {
+  font-size: 0.7em;
+  font-weight: 500;
+}
+
+.phase-line .delta.faster {
+  color: var(--green);
+}
+
+.phase-line .delta.slower {
+  color: var(--red);
+}
+
+/* ---------- Mini barra de fases en el historial ---------- */
+
+.mini-phases {
+  display: flex;
+  gap: 1px;
+  height: 3px;
+  margin-top: 3px;
+  margin-left: auto;
+  width: 64px;
+}
+
+.mini-phases span {
+  border-radius: 1px;
+  background: var(--phase-1);
+}
+.mini-phases span[data-phase='2'] {
+  background: var(--phase-2);
+}
+.mini-phases span[data-phase='3'] {
+  background: var(--phase-3);
+}
+.mini-phases span[data-phase='4'] {
+  background: var(--phase-4);
+}
+
+/* ---------- Gráfica de evolución ---------- */
+
+.trend-panel {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.trend-panel .chart-empty {
+  margin: 0;
+}
+
+.trend-wrap {
+  position: relative;
+}
+
+.trend {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.trend .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.trend .axis {
+  fill: var(--muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend .single {
+  fill: var(--muted);
+  opacity: 0.75;
+}
+
+.trend .dnf {
+  fill: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.trend .line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend .line.ao5 {
+  stroke: var(--series-ao5);
+}
+
+.trend .line.ao12 {
+  stroke: var(--series-ao12);
+}
+
+.trend .direct {
+  fill: var(--text);
+  font-size: 9px;
+}
+
+.trend .pb {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+
+.trend .guide {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.trend .hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chart-tip span {
+  color: var(--muted);
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chart-legend .key::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.k-single::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.k-ao5::before,
+.k-ao12::before {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--series-ao5);
+}
+
+.k-ao12::before {
+  background: var(--series-ao12);
+}
+
+.k-pb::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--green);
+}
+
+/* ---------- Modo foco mientras se resuelve ---------- */
+
+body.timing .toolbar,
+body.timing .sidebar,
+body.timing .scramble,
+body.timing .cube-preview,
+body.timing .last-actions,
+body.timing .hint {
+  visibility: hidden;
+}
+
+body.timing .timer-area {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    max-height: none;
+  }
+  .timer-area {
+    min-height: 45vh;
+  }
+}

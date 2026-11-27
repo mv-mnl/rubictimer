@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git:*)",
+      "Bash(git *)",
+      "Bash(gh:*)",
+      "Bash(gh *)",
+      "Bash(hub *)",
+      "Bash(lazygit*)",
+      "Edit(.git/**)",
+      "Write(.git/**)"
+    ]
+  }
+}
