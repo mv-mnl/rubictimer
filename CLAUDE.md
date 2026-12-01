@@ -54,6 +54,7 @@ Timer web para speedcubing (cubo de Rubik 3x3 y otros eventos WCA), similar a cs
 - **UI**: HTML + CSS + TypeScript sin framework (no agregar React, Vue, etc. sin consultarlo)
 - **Tests**: Vitest
 - **Lint / formato**: ESLint + Prettier
+- **Backend (usuarios y sincronización)**: Node ≥ 22.18 sin dependencias, en `server/`: `node:http` + `node:sqlite` + `scrypt`. Se ejecuta directamente como TypeScript (type stripping de Node), así que solo se puede usar sintaxis borrable (nada de `enum` ni parameter properties) y los imports relativos llevan extensión `.ts`. La base SQLite vive en `data/` (no versionar). El servidor importa `src/cube` y `src/algorithms` para validar algoritmos con el mismo simulador, así que **en esos módulos los imports relativos llevan extensión `.ts`** y no pueden depender del DOM.
 
 > Si el usuario elige otro stack, actualizar esta sección.
 
@@ -61,7 +62,10 @@ Timer web para speedcubing (cubo de Rubik 3x3 y otros eventos WCA), similar a cs
 
 ```bash
 npm install        # instalar dependencias
-npm run dev        # servidor de desarrollo
+npm run dev        # servidor de desarrollo (frontend; /api se reenvía al puerto 3001)
+npm run server     # API de usuarios en http://localhost:3001
+npm run dev:full   # API + frontend a la vez
+npm run start      # producción: API + app compilada (tras npm run build)
 npm run build      # build de producción
 npm run test       # correr tests
 npm run lint       # lint
@@ -84,12 +88,27 @@ src/
     averages.ts        # ao5, ao12, media, mejor (funciones puras)
   storage/
     sessions.ts        # guardar, cargar, exportar e importar sesiones
+  sync/
+    client.ts          # sincronización con la API (revisiones, reintentos, conflictos)
+    merge.ts           # combinar dos versiones de AppData
+  algorithms/
+    cfop.ts            # algoritmos F2L (41), OLL (57), PLL (21)
+    cases.ts           # análisis de casos con el simulador (diagramas y tests)
+    normalize.ts       # reescribe algoritmos solo con giros de caras (sin r, M, x…)
+    trainer.ts         # favoritos, algoritmos propios, práctica y tiempos por caso
   ui/
     display.ts         # render del tiempo y el scramble
     history.ts         # lista de solves
   styles/
     main.css
+server/
+  app.ts               # API: registro, login, datos por usuario (createApp, testeable)
+  community.ts         # algoritmos compartidos + puntuación 1-5 ★ (valida con el simulador)
+  http.ts              # utilidades HTTP compartidas
+  index.ts             # arranque (PORT, DB_PATH, SERVE_DIST)
 tests/
+  algorithms.test.ts   # cada algoritmo resuelve su caso y se cubren todos los casos
+  sync.test.ts         # API + sincronización entre dos "navegadores"
   averages.test.ts
   scramble.test.ts
   timer.test.ts

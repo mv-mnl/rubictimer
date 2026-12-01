@@ -8,6 +8,10 @@
   </head>
   <body>
     <header class="toolbar">
+      <nav class="view-switch" aria-label="Vista">
+        <button id="view-timer" type="button" class="active">⏱ Timer</button>
+        <button id="view-algs" type="button">🧩 Algoritmos</button>
+      </nav>
       <label>
         Evento
         <select id="event-select"></select>
@@ -50,6 +54,8 @@
       <button id="export-btn" type="button">Exportar</button>
       <button id="import-btn" type="button">Importar</button>
       <input id="import-file" type="file" accept="application/json,.json" hidden />
+      <span id="sync-status" class="sync-status" data-status="local"></span>
+      <button id="account-btn" type="button" class="account-btn">Iniciar sesión</button>
     </header>
 
     <main class="layout">
@@ -93,6 +99,59 @@
         </section>
       </aside>
     </main>
+
+    <section id="algorithms" hidden></section>
+
+    <dialog id="account-dialog" class="account-dialog">
+      <form id="account-form" method="dialog" novalidate>
+        <div id="account-guest">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" data-mode="login" class="active">Iniciar sesión</button>
+            <button type="button" data-mode="register">Crear cuenta</button>
+          </div>
+          <p class="auth-help">
+            Con una cuenta tus sesiones y solves se guardan en el servidor y los ves desde cualquier
+            navegador.
+          </p>
+          <label>
+            Usuario
+            <input
+              id="auth-username"
+              name="username"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            />
+          </label>
+          <label>
+            Contraseña
+            <input
+              id="auth-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              minlength="6"
+              required
+            />
+          </label>
+          <p id="auth-error" class="auth-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" data-close>Cancelar</button>
+            <button id="auth-submit" type="submit" class="primary">Entrar</button>
+          </div>
+        </div>
+        <div id="account-user" hidden>
+          <p>Conectado como <strong id="account-name"></strong></p>
+          <p id="account-sync" class="auth-help"></p>
+          <div class="dialog-actions">
+            <button type="button" data-close>Cerrar</button>
+            <button id="sync-now" type="button">Sincronizar ahora</button>
+            <button id="logout-btn" type="button" class="danger">Cerrar sesión</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

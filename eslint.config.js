@@ -14,4 +14,10 @@ export default defineConfig(
       globals: { ...globals.browser },
     },
   },
+  {
+    files: ['server/**/*.ts', 'tests/sync.test.ts'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 );

@@ -9,10 +9,10 @@
 export type Face = 'U' | 'R' | 'F' | 'D' | 'L' | 'B';
 export const FACES: readonly Face[] = ['U', 'R', 'F', 'D', 'L', 'B'];
 
-type Vec = [number, number, number];
+export type Vec = [number, number, number];
 type Axis = 0 | 1 | 2;
 
-interface Sticker {
+export interface Sticker {
   pos: Vec;
   normal: Vec;
   /** Cara de origen = color del sticker. */
@@ -34,7 +34,7 @@ const FACE_AXIS: Record<Face, { axis: Axis; sign: 1 | -1 }> = {
   B: { axis: 2, sign: -1 },
 };
 
-function faceOfNormal(normal: Vec): Face {
+export function faceOfNormal(normal: Vec): Face {
   for (const face of FACES) {
     const { axis, sign } = FACE_AXIS[face];
     if (normal[axis] === sign) return face;
@@ -83,12 +83,47 @@ export interface Move {
   depth: number;
   /** Cuartos de vuelta horarios: 1, 2 o 3 (= '). */
   turns: 1 | 2 | 3;
+  /**
+   * Primera capa que gira, contando desde la cara (por defecto 1). Los slices
+   * (M, E, S) empiezan en la 2; `Infinity` en `depth` = todo el cubo (x, y, z).
+   */
+  start?: number;
 }
 
 const MOVE_RE = /^(\d*)([URFDLB])(w?)(['2]?)$/;
+const EXTRA_RE = /^([urfdlbMESxyz])(['2]?)$/;
 
-/** Interpreta un movimiento en notación WCA: `R`, `U'`, `F2`, `Rw`, `3Rw'`… */
+/** Slices y rotaciones: cara cuyo sentido siguen y capas que giran. */
+const EXTRA_MOVES: Record<string, { face: Face; kind: 'wide' | 'slice' | 'rotation' }> = {
+  u: { face: 'U', kind: 'wide' },
+  r: { face: 'R', kind: 'wide' },
+  f: { face: 'F', kind: 'wide' },
+  d: { face: 'D', kind: 'wide' },
+  l: { face: 'L', kind: 'wide' },
+  b: { face: 'B', kind: 'wide' },
+  M: { face: 'L', kind: 'slice' },
+  E: { face: 'D', kind: 'slice' },
+  S: { face: 'F', kind: 'slice' },
+  x: { face: 'R', kind: 'rotation' },
+  y: { face: 'U', kind: 'rotation' },
+  z: { face: 'F', kind: 'rotation' },
+};
+
+/**
+ * Interpreta un movimiento en notación WCA: `R`, `U'`, `F2`, `Rw`, `3Rw'`…
+ * También acepta la notación habitual de algoritmos: `r` (= Rw), slices `M E S`
+ * (todas las capas internas) y rotaciones `x y z`.
+ */
 export function parseMove(token: string): Move {
+  const extra = EXTRA_RE.exec(token);
+  if (extra) {
+    const [, name, suffix] = extra;
+    const { face, kind } = EXTRA_MOVES[name!]!;
+    const turns = suffix === "'" ? 3 : suffix === '2' ? 2 : 1;
+    if (kind === 'wide') return { face, depth: 2, turns };
+    if (kind === 'slice') return { face, depth: Infinity, turns, start: 2 };
+    return { face, depth: Infinity, turns };
+  }
   const m = MOVE_RE.exec(token);
   if (!m) throw new Error(`Movimiento no reconocido: ${token}`);
   const [, layers, face, wide, suffix] = m;
@@ -97,17 +132,35 @@ export function parseMove(token: string): Move {
   return { face: face as Face, depth, turns };
 }
 
+/** Predicado: ¿el sticker está en una de las capas que gira el movimiento? */
+function layerFilter(n: number, move: Move): (st: Sticker) => boolean {
+  const { axis, sign } = FACE_AXIS[move.face];
+  const start = move.start ?? 1;
+  // Un slice gira todas las capas internas: hasta la penúltima
+  const depth = Math.min(move.depth, move.start !== undefined ? n - 1 : n);
+  return (st) => {
+    // Capa del sticker contando desde la cara (1 = la exterior)
+    const layer = (n - 1 - st.pos[axis]! * sign) / 2 + 1;
+    return layer >= start && layer <= depth;
+  };
+}
+
+/** Para cada sticker, si lo mueve `move` (sirve para resaltar la capa en diagramas). */
+export function stickersInMove(state: CubeState, move: Move | string): boolean[] {
+  const parsed = typeof move === 'string' ? parseMove(move) : move;
+  return state.stickers.map(layerFilter(state.n, parsed));
+}
+
 export function applyMove(state: CubeState, move: Move | string): CubeState {
-  const { face, depth, turns } = typeof move === 'string' ? parseMove(move) : move;
-  const { axis, sign } = FACE_AXIS[face];
-  // Capas afectadas: coordenada (en el sentido de la cara) ≥ umbral
-  const threshold = state.n - 1 - 2 * (depth - 1);
+  const parsed = typeof move === 'string' ? parseMove(move) : move;
+  const { axis, sign } = FACE_AXIS[parsed.face];
+  const inMove = layerFilter(state.n, parsed);
   // Horario visto desde la cara = horario respecto al eje si sign > 0, antihorario si sign < 0
   const clockwise = sign > 0;
   const stickers = state.stickers.map((st) => {
-    if (st.pos[axis]! * sign < threshold) return st;
+    if (!inMove(st)) return st;
     let { pos, normal } = st;
-    for (let i = 0; i < turns; i++) {
+    for (let i = 0; i < parsed.turns; i++) {
       pos = rotate(pos, axis, clockwise);
       normal = rotate(normal, axis, clockwise);
     }
@@ -116,13 +169,26 @@ export function applyMove(state: CubeState, move: Move | string): CubeState {
   return { n: state.n, stickers };
 }
 
-/** Aplica una secuencia separada por espacios. */
-export function applyAlgorithm(state: CubeState, alg: string): CubeState {
+/** Movimientos de un algoritmo; ignora paréntesis y corchetes de agrupación. */
+export function tokenize(alg: string): string[] {
   return alg
+    .replace(/[()[\]]/g, ' ')
     .trim()
     .split(/\s+/)
-    .filter(Boolean)
-    .reduce((s, token) => applyMove(s, token), state);
+    .filter(Boolean);
+}
+
+/** Aplica una secuencia separada por espacios. */
+export function applyAlgorithm(state: CubeState, alg: string): CubeState {
+  return tokenize(alg).reduce((s, token) => applyMove(s, token), state);
+}
+
+/** Inversa de un algoritmo: orden al revés y sentido contrario. */
+export function invertAlgorithm(alg: string): string {
+  return tokenize(alg)
+    .reverse()
+    .map((m) => (m.endsWith("'") ? m.slice(0, -1) : m.endsWith('2') ? m : `${m}'`))
+    .join(' ');
 }
 
 /**

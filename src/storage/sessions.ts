@@ -1,3 +1,4 @@
+import { createAlgPrefs, parseAlgPrefs, type AlgPrefs } from '../algorithms/trainer';
 import { getMethod } from '../practice/methods';
 import { DEFAULT_EVENT, getEvent } from '../scramble';
 import type { Penalty, Solve } from '../types';
@@ -24,6 +25,8 @@ export interface AppData {
   currentSessionId: string;
   settings: Settings;
   sessions: Session[];
+  /** Algoritmos: favoritos, propios, casos a practicar y tiempos por caso. */
+  algs: AlgPrefs;
 }
 
 export const STORAGE_KEY = 'rubictimer:data';
@@ -60,6 +63,7 @@ export function createDefaultData(): AppData {
     currentSessionId: session.id,
     settings: { ...DEFAULT_SETTINGS },
     sessions: [session],
+    algs: createAlgPrefs(),
   };
 }
 
@@ -159,7 +163,13 @@ export function parseAppData(raw: unknown): AppData {
     typeof raw.currentSessionId === 'string' && sessions.some((s) => s.id === raw.currentSessionId)
       ? raw.currentSessionId
       : sessions[0]!.id;
-  return { version: 1, currentSessionId, settings: parseSettings(raw.settings), sessions };
+  return {
+    version: 1,
+    currentSessionId,
+    settings: parseSettings(raw.settings),
+    sessions,
+    algs: parseAlgPrefs(raw.algs),
+  };
 }
 
 // ---------- Persistencia ----------
