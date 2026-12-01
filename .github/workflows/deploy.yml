@@ -1,0 +1,68 @@
+# Despliegue automático: cada push a main se publica en el servidor.
+#
+# Corre en un runner self-hosted instalado en el propio servidor (192.168.1.30),
+# porque está en la red local y GitHub no puede entrar desde fuera. El runner:
+#   1. copia el código a ~/proyectos/rubictimer (sin tocar data/ ni .env),
+#   2. construye la imagen (lint + tests + build: si algo falla, no despliega),
+#   3. reinicia la app y el túnel de Cloudflare con docker compose,
+#   4. comprueba que la app responde.
+name: Desplegar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow" para desplegar a mano
+
+# Nunca dos despliegues a la vez; si llegan varios pushes, van en orden
+concurrency:
+  group: deploy-rubictimer
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, rubictimer]
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Copiar a ~/proyectos/rubictimer
+        run: |
+          DEST="$HOME/proyectos/rubictimer"
+          mkdir -p "$DEST/data"
+          # --delete quita archivos que ya no existen en el repo, pero nunca data/ ni .env
+          rsync -a --delete \
+            --exclude .git --exclude node_modules --exclude dist \
+            --exclude data --exclude .env \
+            ./ "$DEST/"
+
+      - name: Comprobar el .env del servidor
+        run: |
+          if ! grep -q '^TUNNEL_TOKEN=.\+' "$HOME/proyectos/rubictimer/.env" 2>/dev/null; then
+            echo "::error::Falta TUNNEL_TOKEN en ~/proyectos/rubictimer/.env (ver .env.example)"
+            exit 1
+          fi
+
+      - name: Construir (lint + tests + build) y levantar
+        run: |
+          cd "$HOME/proyectos/rubictimer"
+          docker compose up -d --build --remove-orphans
+
+      - name: Verificar que la app responde
+        run: |
+          cd "$HOME/proyectos/rubictimer"
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3020/api/community/summary > /dev/null; then
+              echo "✔ La app responde"
+              docker compose ps
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::La app no responde tras el despliegue"
+          docker compose logs --tail 80 app
+          exit 1
+
+      - name: Limpiar imágenes viejas
+        if: always()
+        run: docker image prune -f

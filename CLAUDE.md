@@ -71,6 +71,14 @@ npm run test       # correr tests
 npm run lint       # lint
 ```
 
+### Despliegue
+
+- Cada push a `main` despliega solo: `.github/workflows/deploy.yml` corre en un **runner self-hosted** (etiqueta `rubictimer`) instalado en el servidor `mvmnl@192.168.1.30`.
+- El runner copia el código a `~/proyectos/rubictimer` y hace `docker compose up -d --build` (`Dockerfile` + `docker-compose.yml`: app + `cloudflared`). La imagen corre lint y tests al construirse: si fallan, no se despliega.
+- En el servidor, `~/proyectos/rubictimer/.env` (permisos 600) guarda `TUNNEL_TOKEN`, `APP_UID` y `APP_GID`. **Nunca poner el token en el repo.**
+- La base de datos vive en `~/proyectos/rubictimer/data/` y no se toca al desplegar.
+- En Cloudflare, el hostname público del túnel apunta a `http://app:3001`. En el servidor, la app también escucha en `127.0.0.1:3020`.
+
 ---
 
 ## Estructura sugerida

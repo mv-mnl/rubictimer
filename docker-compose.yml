@@ -1,0 +1,24 @@
+# Producción: app + túnel de Cloudflare.
+# El token del túnel va en `.env` junto a este archivo (TUNNEL_TOKEN=...), nunca en el repo.
+# En Cloudflare (Zero Trust → Tunnels → Public hostnames) el servicio es: http://app:3001
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # Mismo usuario que el dueño de ./data en el servidor (APP_UID/APP_GID en .env)
+    user: '${APP_UID:-1000}:${APP_GID:-1000}'
+    volumes:
+      # Base de datos SQLite (usuarios, datos y comunidad): sobrevive a los despliegues
+      - ./data:/app/data
+    ports:
+      # Solo local, para comprobar el despliegue; el acceso público es por el túnel
+      - '127.0.0.1:3020:3001'
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?Falta TUNNEL_TOKEN en .env}
+    depends_on:
+      - app
