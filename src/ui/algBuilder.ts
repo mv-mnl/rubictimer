@@ -15,7 +15,7 @@ import {
 import type { AlgCase } from '../algorithms/cfop';
 import { moveCount } from '../algorithms/normalize';
 import { validateAlg, type AlgPrefs } from '../algorithms/trainer';
-import { applyAlgorithm, invertAlgorithm, type CubeState } from '../cube/cube';
+import { applyAlgorithm, applyMove, invertAlgorithm, type CubeState } from '../cube/cube';
 import { renderCaseDiagram } from './algDiagram';
 import { button, caseTitle, h } from './algWidgets';
 import { Cube3D } from './cube3d';
@@ -64,6 +64,8 @@ export class AlgBuilder {
   private speed = SPEEDS[1]!.ms;
   private message: { text: string; error: boolean } | null = null;
   private justPlayed = false;
+  /** Se abrió para ver la repetición de un algoritmo (no para crear uno). */
+  private replay = false;
 
   // Partes que se actualizan
   private seqEl!: HTMLElement;
@@ -88,14 +90,24 @@ export class AlgBuilder {
     document.body.append(this.dialog);
   }
 
-  open(c: AlgCase, initial = ''): void {
+  /**
+   * Abre el constructor con el caso `c`. Con `replay`, reproduce `initial` al
+   * abrir (la repetición en 3D de un algoritmo); si ese algoritmo resuelve el
+   * caso visto desde otro lado (otro AUF), el cubo empieza ya en esa vista.
+   */
+  open(c: AlgCase, initial = '', replay = false): void {
     this.c = c;
-    this.start = builderStart(c);
+    this.replay = replay;
     this.moves = [];
     try {
       this.moves = initial ? parseMoves(initial) : [];
     } catch {
       this.moves = [];
+    }
+    this.start = builderStart(c);
+    if (replay) {
+      const verdict = checkSolution(c, this.moves, this.start);
+      if (verdict.kind === 'pre-auf') this.start = applyMove(this.start, verdict.auf);
     }
     this.pos = 0;
     this.playing = false;
@@ -106,6 +118,7 @@ export class AlgBuilder {
     this.build(c);
     if (!this.dialog.open) this.dialog.showModal();
     this.playBtn.focus();
+    if (replay && this.moves.length) void this.play();
   }
 
   // ---------- Dibujo ----------
@@ -185,7 +198,9 @@ export class AlgBuilder {
         h(
           'div',
           {},
-          h('h2', { textContent: `Crear algoritmo · ${caseTitle(c)}` }),
+          h('h2', {
+            textContent: `${this.replay ? 'Repetición en 3D' : 'Crear algoritmo'} · ${caseTitle(c)}`,
+          }),
           h('p', { className: 'muted', textContent: hint }),
           h('p', {
             className: 'muted small',
@@ -265,7 +280,7 @@ export class AlgBuilder {
       ? `Movimiento ${this.pos} de ${this.moves.length} · ${moveCount(this.moves.join(' '))} mov. (HTM)`
       : '';
 
-    const verdict = checkSolution(c, this.moves);
+    const verdict = checkSolution(c, this.moves, this.start!);
     this.verdictEl.replaceChildren(...this.verdictContent(verdict));
     this.verdictEl.className = `builder-verdict v-${verdict.kind}${this.justPlayed ? ' flash' : ''}`;
 

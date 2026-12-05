@@ -2256,3 +2256,10 @@ body:has(.practice-timing) .toolbar {
     display: none;
   }
 }
+
+.replay-btn {
+  white-space: nowrap;
+}
+.alg-list li .replay-btn {
+  margin-left: 6px;
+}

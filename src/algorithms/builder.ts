@@ -91,10 +91,13 @@ export type Verdict =
  * ¿Resuelve `moves` el caso partiendo de `builderStart(c)`? Se admiten
  * rotaciones y slices: se comparan los colores respecto a los centros.
  */
-export function checkSolution(c: AlgCase, moves: readonly string[]): Verdict {
+export function checkSolution(
+  c: AlgCase,
+  moves: readonly string[],
+  start: CubeState = builderStart(c),
+): Verdict {
   if (moves.length === 0) return { kind: 'empty' };
   const alg = toFaceTurns(moves.join(' '));
-  const start = builderStart(c);
   const end = applyAlgorithm(start, alg);
   if (solvedFor(c.set, end)) return { kind: 'solved' };
   if (c.set !== 'f2l') {

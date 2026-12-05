@@ -29,7 +29,7 @@ import { formatMs, formatStat } from '../format';
 import { Timer } from '../timer/timer';
 import { NOTATION } from '../algorithms/notation';
 import { renderCaseDiagram, renderMoveDiagram } from './algDiagram';
-import { button, caseTitle, diagram, h, ratingButtons } from './algWidgets';
+import { button, caseTitle, diagram, h, ratingButtons, replayButton } from './algWidgets';
 import { CaseDetail } from './caseDetail';
 import type { CommunityClient } from '../sync/community';
 import { renderTimer, timerView } from './display';
@@ -151,6 +151,21 @@ export class AlgorithmsView {
     this.host = host;
     this.timer = new Timer({ holdMs: host.holdMs() });
     root.classList.add('algorithms');
+    // Botones ▶ 3D de la lista, la práctica y el reconocimiento: repetición en el cubo 3D.
+    // En captura, para que no los atiendan antes otros clics (abrir ficha, etc.)
+    root.addEventListener(
+      'click',
+      (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-replay]');
+        if (!btn) return;
+        const c = ALL_CASES.get(btn.dataset.replay!);
+        if (!c) return;
+        e.stopPropagation();
+        btn.blur();
+        this.detail.replay(c, btn.dataset.alg ?? '');
+      },
+      true,
+    );
 
     // --- Cabecera ---
     this.tabs = h('div', { className: 'alg-tabs' });
@@ -416,7 +431,13 @@ export class AlgorithmsView {
         },
         { action: 'favorite', case: c.id, alg },
       );
-      const li = h('li', { className: isFav ? 'fav' : '' }, star, h('code', { textContent: alg }));
+      const li = h(
+        'li',
+        { className: isFav ? 'fav' : '' },
+        star,
+        h('code', { textContent: alg }),
+        replayButton(c.id, alg, '▶'),
+      );
       if (custom) {
         li.append(
           h('span', { className: 'mine', textContent: 'mío' }),
@@ -804,7 +825,13 @@ export class AlgorithmsView {
           'div',
           {},
           h('strong', { textContent: caseTitle(c) }),
-          h('div', {}, h('code', { textContent: favoriteAlg(c, prefs) })),
+          h(
+            'div',
+            {},
+            h('code', { textContent: favoriteAlg(c, prefs) }),
+            ' ',
+            replayButton(c.id, favoriteAlg(c, prefs)),
+          ),
         ),
       );
     } else {
@@ -848,7 +875,13 @@ export class AlgorithmsView {
           className: 'muted',
           textContent: ` · ⌀ ${formatStat(stats.recentMean)} · mejor ${formatStat(stats.best)} · ${stats.count}×`,
         }),
-        h('div', {}, h('code', { textContent: favoriteAlg(last.c, prefs) })),
+        h(
+          'div',
+          {},
+          h('code', { textContent: favoriteAlg(last.c, prefs) }),
+          ' ',
+          replayButton(last.c.id, favoriteAlg(last.c, prefs)),
+        ),
         h(
           'div',
           { className: 'practice-rate' },
@@ -1066,6 +1099,8 @@ export class AlgorithmsView {
         { className: 'recog-bad' },
         `✘ Era ${caseTitle(c)} · `,
         h('code', { textContent: favoriteAlg(c, this.host.prefs()) }),
+        ' ',
+        replayButton(c.id, favoriteAlg(c, this.host.prefs())),
       );
     }
     this.recognize.replaceChildren(top, pic, options, feedback);

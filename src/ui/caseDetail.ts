@@ -23,7 +23,7 @@ import { ApiError } from '../sync/client';
 import type { CaseCommunity, CommunityClient, Rating } from '../sync/community';
 import { AlgBuilder } from './algBuilder';
 import { renderCaseDiagram } from './algDiagram';
-import { button, caseTitle, h, ratingButtons } from './algWidgets';
+import { button, caseTitle, h, ratingButtons, replayButton } from './algWidgets';
 
 export interface CaseDetailHost {
   prefs(): AlgPrefs;
@@ -78,7 +78,7 @@ export class CaseDetail {
     // Clic fuera del contenido (en el fondo) = cerrar
     this.dialog.addEventListener('click', (e) => {
       if (e.target === this.dialog) this.dialog.close();
-      else void this.onClick(e);
+      else if (!this.onReplayClick(e)) void this.onClick(e);
     });
     this.dialog.addEventListener('change', (e) => this.onChange(e));
     this.dialog.addEventListener('input', (e) => {
@@ -286,13 +286,7 @@ export class CaseDetail {
       }
 
       const actions = h('div', { className: 'detail-actions' });
-      actions.append(
-        button(
-          '🧊 3D',
-          { className: 'link-btn', title: 'Verlo en el cubo 3D y modificarlo' },
-          { action: 'build', alg: r.alg },
-        ),
-      );
+      actions.append(replayButton(c.id, r.alg));
       if (r.source === 'mine' && !r.author && this.community.status === 'ok') {
         actions.append(
           button(
@@ -564,16 +558,30 @@ export class CaseDetail {
     this.render();
   }
 
+  /** Repetición en 3D de un algoritmo de cualquier caso (también desde la lista o la práctica). */
+  replay(c: AlgCase, alg: string): void {
+    this.builder.open(c, alg, true);
+  }
+
+  /** Si el clic fue en un botón ▶ 3D, abre la repetición. */
+  private onReplayClick(e: Event): boolean {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-replay]');
+    if (!btn || !this.current) return false;
+    this.replay(this.current, btn.dataset.alg ?? '');
+    return true;
+  }
+
   /** Guarda lo creado en el constructor 3D como algoritmo propio y favorito. */
   private saveBuilt(c: AlgCase, alg: string): void {
-    if (this.current?.id !== c.id) return;
     const prefs = this.host.prefs();
     const clean = cleanAlg(alg);
     prefs.custom[c.id] = [...new Set([...(prefs.custom[c.id] ?? []), clean])];
     prefs.favorites[c.id] = clean;
     this.host.save();
-    this.say('✔ Creado con el cubo 3D y añadido a tus algoritmos como favorito.');
-    this.render();
+    this.say('✔ Guardado desde el cubo 3D en tus algoritmos como favorito.');
+    // Si la ficha no está abierta (se guardó desde la lista o la práctica), refrescar la lista
+    if (this.current) this.render();
+    else this.host.changed();
   }
 
   /** Ejecuta una acción contra el servidor mostrando sus errores. */

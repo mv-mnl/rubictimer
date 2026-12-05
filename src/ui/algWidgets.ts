@@ -45,6 +45,15 @@ export function button(
   return h('button', { type: 'button', textContent: text, ...props, dataset });
 }
 
+/** Botón ▶ que abre la repetición en 3D de `alg` (lo atiende `AlgorithmsView`/`CaseDetail`). */
+export function replayButton(caseId: string, alg: string, label = '▶ 3D'): HTMLButtonElement {
+  return button(
+    label,
+    { className: 'link-btn replay-btn', title: 'Ver la repetición en el cubo 3D' },
+    { replay: caseId, alg },
+  );
+}
+
 export const LEVEL_ICON: Record<Knowledge, string> = { good: '🟢', medium: '🟡', bad: '🔴' };
 
 /** Botones Bien / Medio / Mal de un caso. `keys` muestra los atajos 1-2-3. */

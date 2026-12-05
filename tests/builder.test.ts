@@ -7,7 +7,7 @@ import {
   parseMoves,
 } from '../src/algorithms/builder';
 import { ALG_CASES } from '../src/algorithms/cfop';
-import { invertAlgorithm } from '../src/cube/cube';
+import { applyMove, invertAlgorithm } from '../src/cube/cube';
 
 const ALL = Object.values(ALG_CASES).flat();
 const byId = (id: string) => ALL.find((c) => c.id === id)!;
@@ -67,6 +67,15 @@ describe('checkSolution', () => {
   it('detecta que funciona empezando con un AUF', () => {
     const c = byId('oll-27');
     expect(checkSolution(c, parseMoves(`U ${c.algs[0]}`)).kind).toBe('pre-auf');
+  });
+  it('con el AUF de inicio aplicado, la repetición resuelve el caso', () => {
+    const c = byId('oll-27');
+    const moves = parseMoves(`U ${c.algs[0]}`);
+    const v = checkSolution(c, moves);
+    expect(v.kind).toBe('pre-auf');
+    if (v.kind !== 'pre-auf') return;
+    const start = applyMove(builderStart(c), v.auf);
+    expect(checkSolution(c, moves, start).kind).toBe('solved');
   });
   it('admite rotaciones', () => {
     const c = byId('oll-27');
