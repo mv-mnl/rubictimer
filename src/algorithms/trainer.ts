@@ -206,7 +206,17 @@ export function equivalentAlg(c: AlgCase, alg: string, prefs: AlgPrefs): string 
  * Comprueba que `alg` resuelve el caso `c` (con cualquier AUF antes o después).
  * Devuelve un mensaje de error o `null` si es válido.
  */
-export function validateAlg(c: AlgCase, alg: string, prefs: AlgPrefs): string | null {
+export function validateAlg(
+  c: AlgCase,
+  alg: string,
+  prefs: AlgPrefs,
+  /**
+   * Admitir otra forma de escribir un algoritmo que ya está (mismos giros,
+   * p. ej. con `r` o rotaciones). La app lo permite en "mis algoritmos"; la
+   * comunidad no, porque allí se agrupan y se puntúan por giros.
+   */
+  { allowRewrite = false }: { allowRewrite?: boolean } = {},
+): string | null {
   const clean = cleanAlg(alg);
   if (!clean) return 'Escribe un algoritmo.';
   if (clean.length > MAX_ALG_LENGTH) return 'El algoritmo es demasiado largo.';
@@ -230,11 +240,11 @@ export function validateAlg(c: AlgCase, alg: string, prefs: AlgPrefs): string | 
   const sig = SIGNATURE[c.set];
   if (sig(state) !== sig(caseState(c.algs[0]!))) return 'Ese algoritmo resuelve otro caso.';
   const norm = toFaceTurns(clean);
-  const twin = caseAlgs(c, prefs).find((a) => toFaceTurns(a.alg) === norm);
-  if (twin) {
-    if (cleanAlg(twin.alg) === clean) return 'Ese algoritmo ya está en la lista.';
+  const twins = caseAlgs(c, prefs).filter((a) => toFaceTurns(a.alg) === norm);
+  if (twins.some((a) => cleanAlg(a.alg) === clean)) return 'Ese algoritmo ya está en la lista.';
+  if (twins.length && !allowRewrite) {
     // Escrito distinto pero con los mismos giros (r = L x, M = R L' x', rotaciones…)
-    return `Ya está en la lista como "${twin.alg}": hace exactamente los mismos giros, solo que escrito de otra forma.`;
+    return `Ya está en la lista como "${twins[0]!.alg}": hace exactamente los mismos giros, solo que escrito de otra forma.`;
   }
   if ((prefs.custom[c.id]?.length ?? 0) >= MAX_CUSTOM_PER_CASE) {
     return `Como máximo ${MAX_CUSTOM_PER_CASE} algoritmos propios por caso.`;

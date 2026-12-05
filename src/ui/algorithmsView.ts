@@ -713,7 +713,7 @@ export class AlgorithmsView {
     if (!c) return;
     const prefs = this.host.prefs();
     const alg = cleanAlg(this.addDraft);
-    const error = validateAlg(c, alg, prefs);
+    const error = validateAlg(c, alg, prefs, { allowRewrite: true });
     if (error) {
       this.addError = error;
     } else {

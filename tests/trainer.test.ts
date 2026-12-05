@@ -302,5 +302,12 @@ describe('validateAlg con algoritmos equivalentes', () => {
     const msg = validateAlg(c, "r U R' U' L' U R U' x'", prefs);
     expect(msg).toContain(`Ya está en la lista como "${c.algs[0]}"`);
     expect(equivalentAlg(c, "r U R' U' L' U R U' x'", prefs)).toBe(c.algs[0]);
+    // En "mis algoritmos" se puede guardar con otra escritura; el texto idéntico, no
+    expect(validateAlg(c, "r U R' U' L' U R U' x'", prefs, { allowRewrite: true })).toBeNull();
+    expect(validateAlg(c, c.algs[0]!, prefs, { allowRewrite: true })).toMatch(/ya está/i);
+    prefs.custom[c.id] = ["r U R' U' L' U R U' x'"];
+    expect(validateAlg(c, "r U R' U' L' U R U' x'", prefs, { allowRewrite: true })).toMatch(
+      /ya está/i,
+    );
   });
 });

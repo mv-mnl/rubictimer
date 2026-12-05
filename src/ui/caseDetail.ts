@@ -47,6 +47,8 @@ interface Row {
   /** Autor si está publicado en la comunidad. */
   author: string | null;
   communityId: number | null;
+  /** Es otra forma de escribir este algoritmo de la lista (mismos giros). */
+  sameAs: string | null;
   /** Lo publicó el usuario actual. */
   ownCommunity: boolean;
   rating: Rating | null;
@@ -159,15 +161,20 @@ export class CaseDetail {
     const prefs = this.host.prefs();
     const data = this.community.status === 'ok' ? this.community.data : null;
     const published = new Map((data?.algs ?? []).map((a) => [a.key, a]));
+    // Por texto: tu forma de escribir un algoritmo de la lista sale aparte
     const rows = new Map<string, Row>();
     const add = (alg: string, source: Source) => {
       const key = algKey(alg);
-      if (rows.has(key)) return;
-      const pub = published.get(key);
-      rows.set(key, {
+      if (rows.has(alg)) return;
+      const twin = [...rows.values()].find((r) => r.key === key);
+      // Uno de la comunidad igual a uno que ya se ve no se repite
+      if (twin && source === 'community') return;
+      const pub = twin ? undefined : published.get(key);
+      rows.set(alg, {
         alg,
         key,
         source,
+        sameAs: twin?.alg ?? null,
         author: pub?.author ?? null,
         communityId: pub?.id ?? null,
         ownCommunity: pub?.mine ?? false,
@@ -280,6 +287,14 @@ export class CaseDetail {
       if (r.source === 'base') badges.append(h('span', { className: 'src', textContent: 'Base' }));
       if (r.source === 'mine')
         badges.append(h('span', { className: 'src mine', textContent: 'Mío' }));
+      if (r.sameAs)
+        badges.append(
+          h('span', {
+            className: 'muted same-as',
+            textContent: `= ${r.sameAs}`,
+            title: 'Tu forma de escribirlo: hace exactamente los mismos giros que este',
+          }),
+        );
       if (r.author) {
         badges.append(
           h('span', {
@@ -291,7 +306,7 @@ export class CaseDetail {
 
       const actions = h('div', { className: 'detail-actions' });
       actions.append(replayButton(c.id, r.alg));
-      if (r.source === 'mine' && !r.author && this.community.status === 'ok') {
+      if (r.source === 'mine' && !r.author && !r.sameAs && this.community.status === 'ok') {
         actions.append(
           button(
             'Compartir',
@@ -540,13 +555,14 @@ export class CaseDetail {
       this.community.status === 'ok'
         ? this.community.data.algs.find((a) => a.key === algKey(alg))
         : undefined;
-    const error = published ? null : validateAlg(c, alg, prefs);
+    const error = published ? null : validateAlg(c, alg, prefs, { allowRewrite: true });
     if (error) {
       this.say(error, true);
       this.highlight = equivalentAlg(c, alg, prefs);
       this.render();
       return;
     }
+    const twin = published ? null : equivalentAlg(c, alg, prefs);
     prefs.custom[c.id] = [...new Set([...(prefs.custom[c.id] ?? []), alg])];
     prefs.favorites[c.id] = alg;
     this.host.save();
@@ -554,9 +570,12 @@ export class CaseDetail {
     this.say(
       published
         ? `Ya lo había compartido ${published.author}: lo añadí a tus algoritmos como favorito.`
-        : '✔ Añadido a tus algoritmos como favorito.',
+        : twin
+          ? `✔ Añadido como favorito con tu forma de escribirlo (hace los mismos giros que "${twin}", por eso no se comparte aparte).`
+          : '✔ Añadido a tus algoritmos como favorito.',
     );
-    if (!published && this.shareDraft && this.host.community.loggedIn) {
+    this.highlight = twin;
+    if (!published && !twin && this.shareDraft && this.host.community.loggedIn) {
       await this.withServer(async () => {
         await this.host.community.publish(c.id, alg);
         this.say('✔ Añadido como favorito y compartido con la comunidad.');

@@ -2269,3 +2269,13 @@ body:has(.practice-timing) .toolbar {
   border-color: var(--red);
   box-shadow: 0 0 0 2px rgb(255 90 90 / 0.35);
 }
+
+.same-as {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+/* Tu forma de escribir un algoritmo de la lista, recién añadida */
+.detail-alg.same.fav {
+  border-color: #ffd500;
+  box-shadow: 0 0 0 2px rgb(255 213 0 / 0.3);
+}

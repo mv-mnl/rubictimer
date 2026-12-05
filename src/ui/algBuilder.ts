@@ -412,7 +412,7 @@ export class AlgBuilder {
     const c = this.c;
     if (!c) return;
     const alg = this.moves.join(' ');
-    const error = validateAlg(c, alg, this.host.prefs());
+    const error = validateAlg(c, alg, this.host.prefs(), { allowRewrite: true });
     if (error) {
       this.message = { text: error, error: true };
       this.update();
