@@ -26,6 +26,7 @@ import {
   setKnowledge,
   setupScramble,
   validateAlg,
+  equivalentAlg,
 } from '../src/algorithms/trainer';
 import { applyAlgorithm, createCube } from '../src/cube/cube';
 import { caseState } from '../src/algorithms/cases';
@@ -68,7 +69,7 @@ describe('validateAlg', () => {
   it('acepta otra forma de resolver el caso (con AUF y rotaciones)', () => {
     expect(validateAlg(sune, "y R U R' U R U2 R'", prefs)).toBeNull(); // con rotación
     // y2 L… es el mismo Sune tras la rotación: se detecta como repetido
-    expect(validateAlg(sune, "y2 L U L' U L U2 L'", prefs)).toMatch(/ya está/);
+    expect(validateAlg(sune, "y2 L U L' U L U2 L'", prefs)).toMatch(/ya está/i);
     expect(validateAlg(sune, "U R U R' U R U2 R' U'", prefs)).toBeNull();
   });
 
@@ -76,7 +77,7 @@ describe('validateAlg', () => {
     expect(validateAlg(sune, "R U2 R' U' R U' R'", prefs)).toMatch(/otro caso/);
     expect(validateAlg(sune, 'R U X', prefs)).toMatch(/no reconocido/);
     expect(validateAlg(sune, "R U R'", prefs)).toMatch(/rompe/);
-    expect(validateAlg(sune, "R U R' U R U2 R'", prefs)).toMatch(/ya está/);
+    expect(validateAlg(sune, "R U R' U R U2 R'", prefs)).toMatch(/ya está/i);
     expect(validateAlg(sune, '   ', prefs)).toMatch(/Escribe/);
   });
 
@@ -288,5 +289,18 @@ describe('rutas de aprendizaje', () => {
       for (const id of path.caseIds) expect(ids.has(id), `${path.id}: ${id}`).toBe(true);
       expect(new Set(path.caseIds).size).toBe(path.caseIds.length);
     }
+  });
+});
+
+describe('validateAlg con algoritmos equivalentes', () => {
+  it('explica con cuál coincide si está escrito de otra forma', () => {
+    const c = Object.values(ALG_CASES)
+      .flat()
+      .find((x) => x.id === 'oll-24')!;
+    const prefs = createAlgPrefs();
+    expect(validateAlg(c, c.algs[0]!, prefs)).toBe('Ese algoritmo ya está en la lista.');
+    const msg = validateAlg(c, "r U R' U' L' U R U' x'", prefs);
+    expect(msg).toContain(`Ya está en la lista como "${c.algs[0]}"`);
+    expect(equivalentAlg(c, "r U R' U' L' U R U' x'", prefs)).toBe(c.algs[0]);
   });
 });

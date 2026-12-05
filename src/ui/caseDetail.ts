@@ -15,6 +15,7 @@ import {
   reviewLabel,
   setKnowledge,
   validateAlg,
+  equivalentAlg,
   type AlgPrefs,
   type Knowledge,
 } from '../algorithms/trainer';
@@ -66,6 +67,8 @@ export class CaseDetail {
   private draft = '';
   private shareDraft = true;
   private busy = false;
+  /** Fila resaltada: el algoritmo de la lista igual al que se intentó añadir. */
+  private highlight: string | null = null;
   private readonly builder: AlgBuilder;
 
   constructor(host: CaseDetailHost) {
@@ -103,6 +106,7 @@ export class CaseDetail {
   open(c: AlgCase): void {
     this.current = c;
     this.message = null;
+    this.highlight = null;
     this.draft = '';
     this.shareDraft = true;
     this.render();
@@ -326,7 +330,9 @@ export class CaseDetail {
 
       return h(
         'li',
-        { className: `detail-alg${isFav ? ' fav' : ''}` },
+        {
+          className: `detail-alg${isFav ? ' fav' : ''}${r.alg === this.highlight ? ' same' : ''}`,
+        },
         star,
         h('div', { className: 'detail-alg-main' }, h('code', { textContent: r.alg }), badges),
         this.renderStars(r, loggedIn),
@@ -434,6 +440,7 @@ export class CaseDetail {
 
   private say(text: string, error = false): void {
     this.message = { text, error };
+    this.highlight = null;
   }
 
   private async onClick(e: Event): Promise<void> {
@@ -536,6 +543,7 @@ export class CaseDetail {
     const error = published ? null : validateAlg(c, alg, prefs);
     if (error) {
       this.say(error, true);
+      this.highlight = equivalentAlg(c, alg, prefs);
       this.render();
       return;
     }

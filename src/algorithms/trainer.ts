@@ -191,6 +191,17 @@ export function algKey(alg: string): string {
   return toFaceTurns(cleanAlg(alg));
 }
 
+/** El algoritmo de la lista del caso que hace los mismos giros que `alg` (o `null`). */
+export function equivalentAlg(c: AlgCase, alg: string, prefs: AlgPrefs): string | null {
+  let norm: string;
+  try {
+    norm = algKey(alg);
+  } catch {
+    return null;
+  }
+  return caseAlgs(c, prefs).find((a) => toFaceTurns(a.alg) === norm)?.alg ?? null;
+}
+
 /**
  * Comprueba que `alg` resuelve el caso `c` (con cualquier AUF antes o después).
  * Devuelve un mensaje de error o `null` si es válido.
@@ -219,8 +230,11 @@ export function validateAlg(c: AlgCase, alg: string, prefs: AlgPrefs): string | 
   const sig = SIGNATURE[c.set];
   if (sig(state) !== sig(caseState(c.algs[0]!))) return 'Ese algoritmo resuelve otro caso.';
   const norm = toFaceTurns(clean);
-  if (caseAlgs(c, prefs).some((a) => toFaceTurns(a.alg) === norm)) {
-    return 'Ese algoritmo ya está en la lista.';
+  const twin = caseAlgs(c, prefs).find((a) => toFaceTurns(a.alg) === norm);
+  if (twin) {
+    if (cleanAlg(twin.alg) === clean) return 'Ese algoritmo ya está en la lista.';
+    // Escrito distinto pero con los mismos giros (r = L x, M = R L' x', rotaciones…)
+    return `Ya está en la lista como "${twin.alg}": hace exactamente los mismos giros, solo que escrito de otra forma.`;
   }
   if ((prefs.custom[c.id]?.length ?? 0) >= MAX_CUSTOM_PER_CASE) {
     return `Como máximo ${MAX_CUSTOM_PER_CASE} algoritmos propios por caso.`;
