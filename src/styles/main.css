@@ -2024,3 +2024,235 @@ body:has(.practice-timing) .toolbar {
     min-height: 45vh;
   }
 }
+
+/* ---------- Constructor de algoritmos con cubo 3D ---------- */
+.detail-build {
+  margin-top: 12px;
+}
+.detail-build .primary,
+.alg-builder .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #08121f;
+  font-weight: 600;
+}
+.alg-builder {
+  width: min(1060px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+.alg-builder::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+.builder-head {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding-right: 36px;
+}
+.builder-head h2 {
+  margin: 0 0 4px;
+}
+.builder-head p {
+  margin: 2px 0;
+}
+.builder-head .small {
+  font-size: 0.8rem;
+}
+.builder-diagram {
+  flex: none;
+  width: 92px;
+  height: 92px;
+}
+.builder-diagram svg {
+  width: 100%;
+  height: 100%;
+}
+.builder-body {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr);
+  gap: 22px;
+  margin-top: 14px;
+}
+.builder-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.builder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+.builder-controls button {
+  min-width: 40px;
+}
+.builder-progress {
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+.builder-verdict {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  text-align: center;
+  font-weight: 600;
+}
+.builder-verdict.v-empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+.builder-verdict.v-solved {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgb(61 220 132 / 0.08);
+}
+.builder-verdict.v-wrong {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgb(255 90 90 / 0.07);
+}
+.builder-verdict.v-post-auf,
+.builder-verdict.v-pre-auf {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: rgb(255 179 71 / 0.07);
+}
+.builder-verdict.flash {
+  animation: verdict-flash 0.6s ease-out 2;
+}
+@keyframes verdict-flash {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.builder-side h3 {
+  margin: 0 0 8px;
+}
+.builder-seq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 38px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  align-items: center;
+}
+.seq-chip {
+  padding: 3px 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.95rem;
+  opacity: 0.55;
+}
+.seq-chip.done {
+  opacity: 1;
+}
+.seq-chip.current {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.builder-input {
+  width: 100%;
+  margin-top: 8px;
+  font-family: ui-monospace, monospace;
+  box-sizing: border-box;
+}
+.builder-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pad-title {
+  display: block;
+  font-size: 0.75rem;
+  margin-bottom: 3px;
+}
+.pad-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pad-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pad-key {
+  min-width: 44px;
+  padding: 5px 0;
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+}
+.builder-edit,
+.builder-save {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.builder-message {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+}
+
+.cube3d-scene {
+  width: 280px;
+  height: 280px;
+  perspective: 900px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.cube3d-scene:active {
+  cursor: grabbing;
+}
+.cube3d {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.cubie {
+  position: absolute;
+  left: -27px;
+  top: -27px;
+  width: 54px;
+  height: 54px;
+  transform-style: preserve-3d;
+}
+.cubie-face {
+  position: absolute;
+  inset: 0;
+  background: #0b0d10;
+  backface-visibility: hidden;
+}
+.cubie-sticker {
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+}
+.cubie-sticker.inner {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .builder-body {
+    grid-template-columns: 1fr;
+  }
+  .builder-diagram {
+    display: none;
+  }
+}

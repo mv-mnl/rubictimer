@@ -21,6 +21,7 @@ import {
 import { formatMs, formatStat } from '../format';
 import { ApiError } from '../sync/client';
 import type { CaseCommunity, CommunityClient, Rating } from '../sync/community';
+import { AlgBuilder } from './algBuilder';
 import { renderCaseDiagram } from './algDiagram';
 import { button, caseTitle, h, ratingButtons } from './algWidgets';
 
@@ -65,9 +66,14 @@ export class CaseDetail {
   private draft = '';
   private shareDraft = true;
   private busy = false;
+  private readonly builder: AlgBuilder;
 
   constructor(host: CaseDetailHost) {
     this.host = host;
+    this.builder = new AlgBuilder({
+      prefs: () => this.host.prefs(),
+      save: (c, alg) => this.saveBuilt(c, alg),
+    });
     this.dialog = h('dialog', { className: 'case-detail' });
     // Clic fuera del contenido (en el fondo) = cerrar
     this.dialog.addEventListener('click', (e) => {
@@ -280,6 +286,13 @@ export class CaseDetail {
       }
 
       const actions = h('div', { className: 'detail-actions' });
+      actions.append(
+        button(
+          '🧊 3D',
+          { className: 'link-btn', title: 'Verlo en el cubo 3D y modificarlo' },
+          { action: 'build', alg: r.alg },
+        ),
+      );
       if (r.source === 'mine' && !r.author && this.community.status === 'ok') {
         actions.append(
           button(
@@ -338,6 +351,18 @@ export class CaseDetail {
       ),
       status,
       h('ol', {}, ...rows),
+      h(
+        'div',
+        { className: 'detail-build' },
+        button(
+          '🧊 Crear el mío con el cubo 3D',
+          {
+            className: 'primary',
+            title: 'Elige movimientos y comprueba con ▶ si resuelven el caso',
+          },
+          { action: 'build', alg: '' },
+        ),
+      ),
     );
   }
 
@@ -426,6 +451,9 @@ export class CaseDetail {
     switch (action) {
       case 'close':
         this.dialog.close();
+        return;
+      case 'build':
+        this.builder.open(c, alg ?? '');
         return;
       case 'rate': {
         const level = btn.dataset.level as Knowledge;
@@ -533,6 +561,18 @@ export class CaseDetail {
         await this.loadCommunity();
       });
     }
+    this.render();
+  }
+
+  /** Guarda lo creado en el constructor 3D como algoritmo propio y favorito. */
+  private saveBuilt(c: AlgCase, alg: string): void {
+    if (this.current?.id !== c.id) return;
+    const prefs = this.host.prefs();
+    const clean = cleanAlg(alg);
+    prefs.custom[c.id] = [...new Set([...(prefs.custom[c.id] ?? []), clean])];
+    prefs.favorites[c.id] = clean;
+    this.host.save();
+    this.say('✔ Creado con el cubo 3D y añadido a tus algoritmos como favorito.');
     this.render();
   }
 
