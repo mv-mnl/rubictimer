@@ -2,6 +2,13 @@ import { formatMs } from '../format';
 import { inspectionLabel, inspectionWarning } from '../timer/inspection';
 import type { Timer } from '../timer/timer';
 
+// En teléfonos (pantalla táctil sin ratón) se usa la pantalla en vez de la barra espaciadora
+const isTouch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+export const HOLD_HINT = isTouch
+  ? 'Mantén pulsada la pantalla'
+  : 'Mantén pulsada la barra espaciadora';
+
 export type Tone =
   'idle' | 'holding' | 'ready' | 'running' | 'paused' | 'inspecting' | 'warning' | 'danger';
 
@@ -45,8 +52,10 @@ export function timerView(timer: Timer, now: number, restText: string): TimerVie
         text: restText,
         tone: 'idle',
         hint: timer.inspection
-          ? 'Pulsa espacio para empezar la inspección'
-          : 'Mantén pulsada la barra espaciadora',
+          ? isTouch
+            ? 'Toca la pantalla para empezar la inspección'
+            : 'Pulsa espacio para empezar la inspección'
+          : HOLD_HINT,
       };
   }
 }

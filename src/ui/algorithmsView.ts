@@ -32,7 +32,7 @@ import { renderCaseDiagram, renderMoveDiagram } from './algDiagram';
 import { button, caseTitle, diagram, h, ratingButtons, replayButton } from './algWidgets';
 import { CaseDetail } from './caseDetail';
 import type { CommunityClient } from '../sync/community';
-import { renderTimer, timerView } from './display';
+import { HOLD_HINT, renderTimer, timerView } from './display';
 
 const SETS: { id: AlgSet; label: string; intro: string }[] = [
   {
@@ -844,7 +844,7 @@ export class AlgorithmsView {
     timeEl.dataset.tone = 'idle';
     const hint = h('div', {
       className: 'hint',
-      textContent: 'Mantén pulsada la barra espaciadora',
+      textContent: HOLD_HINT,
     });
     const area = h('div', { className: 'timer-area practice-area' }, timeEl, hint);
     area.addEventListener(
@@ -863,6 +863,8 @@ export class AlgorithmsView {
       },
       { passive: false },
     );
+    // El navegador puede cancelar el toque (gesto del sistema, llamada…): no dejar el hold colgado
+    area.addEventListener('touchcancel', () => this.timer.cancel());
 
     const last = this.lastResult;
     const lastBox = h('div', { className: 'practice-last' });

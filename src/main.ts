@@ -406,6 +406,9 @@ els.timerArea.addEventListener(
   { passive: false },
 );
 
+// El navegador puede cancelar el toque (gesto del sistema, llamada…): no dejar el hold colgado
+els.timerArea.addEventListener('touchcancel', () => timer.cancel());
+
 // Si la ventana pierde el foco a mitad de un hold, no dejarlo colgado
 window.addEventListener('blur', () => {
   timer.cancel();
