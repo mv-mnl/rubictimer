@@ -1,6 +1,6 @@
 :root {
   /* Interfaz monocroma: el color queda para los datos (stickers, niveles, fases).
-     El único acento (lima) marca la acción principal y la selección. */
+     El único acento (lila) marca la acción principal y la selección. */
   --bg: #0d0e10;
   --panel: #15171a;
   --panel-2: #1c1f23;
@@ -8,7 +8,7 @@
   --border-strong: #3a3e45;
   --text: #ecebe6;
   --muted: #8d8f94;
-  --accent: #c6f432;
+  --accent: #c4b0ff;
   --on-accent: #0d0e10;
   --info: #6aa8ff;
   --radius: 4px;
