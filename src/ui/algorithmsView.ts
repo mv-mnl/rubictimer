@@ -193,14 +193,14 @@ export class AlgorithmsView {
       this.onlySelected = this.onlySelectedBox.checked;
       this.renderList();
     });
-    this.practiceBtn = button('▶ Practicar', { className: 'primary practice-start' });
+    this.practiceBtn = button('Practicar', { className: 'primary practice-start' });
     this.practiceBtn.addEventListener('click', () => this.startPractice());
 
-    const recogBtn = button('🔍 Reconocer', {
+    const recogBtn = button('Reconocer', {
       title: 'Ves el caso y eliges su nombre (los marcados para practicar, o todos)',
     });
     recogBtn.addEventListener('click', () => this.startRecognition());
-    const printBtn = button('🖨 Imprimir', {
+    const printBtn = button('Imprimir', {
       title: 'Hoja con los casos visibles y tu algoritmo favorito de cada uno',
     });
     printBtn.addEventListener('click', () => {
@@ -305,7 +305,7 @@ export class AlgorithmsView {
     const prefs = this.host.prefs();
     this.renderProgress();
     const selectedCount = this.selectedInSet().length;
-    this.practiceBtn.textContent = `▶ Practicar ${this.set.toUpperCase()} (${selectedCount})`;
+    this.practiceBtn.textContent = `Practicar ${this.set.toUpperCase()} · ${selectedCount}`;
     this.practiceBtn.disabled = selectedCount === 0;
     this.practiceBtn.title =
       selectedCount === 0 ? 'Marca los casos que quieres practicar con la casilla de cada uno' : '';
@@ -388,7 +388,7 @@ export class AlgorithmsView {
       this.communityCounts[c.id]
         ? h('span', {
             className: 'community-count',
-            textContent: `👥 ${this.communityCounts[c.id]}`,
+            textContent: `+${this.communityCounts[c.id]} comunidad`,
             title: 'Algoritmos compartidos por la comunidad',
             dataset: { open: c.id },
           })
@@ -403,7 +403,7 @@ export class AlgorithmsView {
     if (suggestion && suggestion !== level) {
       meta.append(
         button(
-          `⏱ Tus tiempos dicen: ${KNOWLEDGE_LABEL[suggestion]}`,
+          `Tus tiempos dicen: ${KNOWLEDGE_LABEL[suggestion]}`,
           {
             className: `suggest level-${suggestion}`,
             title: 'Según la media de tus últimos 5 intentos. Pulsa para aplicarlo.',
@@ -414,11 +414,9 @@ export class AlgorithmsView {
     }
     const due = reviewLabel(prefs.review[c.id]);
     if (due)
-      meta.append(
-        h('span', { className: due === 'Repasar hoy' ? 'due' : '', textContent: `📅 ${due}` }),
-      );
+      meta.append(h('span', { className: due === 'Repasar hoy' ? 'due' : '', textContent: due }));
     const recog = recognitionRate(prefs, c.id);
-    if (recog !== null) meta.append(h('span', { textContent: `🔍 ${recog} % reconocido` }));
+    if (recog !== null) meta.append(h('span', { textContent: `${recog} % reconocido` }));
 
     const list = h('ol', { className: 'alg-list' });
     for (const { alg, custom } of visible) {
@@ -607,20 +605,23 @@ export class AlgorithmsView {
     const chips = levels.map((l) =>
       button(
         `${label(l)} ${summary[l]}`,
-        { className: `chip level-${l}${this.levelFilter === l ? ' active' : ''}` },
+        {
+          className: `level-filter level-${l}${this.levelFilter === l ? ' active' : ''}`,
+          title: this.levelFilter === l ? 'Quitar el filtro' : `Ver solo "${label(l)}"`,
+        },
         { action: 'filter-level', level: l },
       ),
     );
     const known = summary.good;
     const pending = summary.bad + summary.medium;
     const practiceWeak = button(
-      `Practicar los ${pending} que voy Mal o Medio`,
+      `Practicar flojos · ${pending}`,
       { className: 'link-btn', disabled: pending === 0 },
       { action: 'practice-weak' },
     );
     const dueCount = dueCases(prefs, ids).length;
     const reviewBtn = button(
-      `📅 Repaso de hoy (${dueCount})`,
+      `Repaso de hoy · ${dueCount}`,
       {
         className: `review-btn${dueCount ? ' has-due' : ''}`,
         disabled: dueCount === 0,
@@ -636,7 +637,7 @@ export class AlgorithmsView {
         p.caseIds.length === selected.size && p.caseIds.every((id) => selected.has(id));
       return button(
         `${p.name} (${p.caseIds.length})`,
-        { className: `chip path${active ? ' active' : ''}`, title: p.description },
+        { className: `path-link${active ? ' active' : ''}`, title: p.description },
         { action: 'path', path: p.id },
       );
     });
@@ -644,18 +645,25 @@ export class AlgorithmsView {
       h(
         'div',
         { className: 'progress-head' },
-        h('strong', { textContent: `${known}/${total} bien` }),
-        h('span', { className: 'muted', textContent: ` · ${Math.round((known / total) * 100)} %` }),
-        ...chips,
-        practiceWeak,
-        reviewBtn,
+        h(
+          'div',
+          { className: 'progress-score' },
+          h('strong', { textContent: `${known}` }),
+          h('span', { textContent: `/${total} dominados` }),
+          h('span', {
+            className: 'progress-pct',
+            textContent: `${Math.round((known / total) * 100)} %`,
+          }),
+        ),
+        h('div', { className: 'progress-actions' }, practiceWeak, reviewBtn),
       ),
       bar,
+      h('div', { className: 'level-filters' }, ...chips),
       paths.length
         ? h(
             'div',
             { className: 'paths' },
-            h('span', { className: 'muted', textContent: 'Rutas:' }),
+            h('span', { className: 'muted', textContent: 'Rutas' }),
             ...paths,
           )
         : '',
@@ -775,7 +783,7 @@ export class AlgorithmsView {
       h(
         'div',
         { className: 'review-done' },
-        h('h2', { textContent: '✅ Repaso de hoy terminado' }),
+        h('h2', { textContent: 'Repaso de hoy terminado' }),
         h('p', {
           className: 'muted',
           textContent:
@@ -802,7 +810,7 @@ export class AlgorithmsView {
       h('span', {
         className: 'muted',
         textContent: this.reviewMode
-          ? `📅 Repaso de hoy · ${count} pendiente${count === 1 ? '' : 's'} · puntúa cada caso para programar el siguiente repaso`
+          ? `Repaso de hoy · ${count} pendiente${count === 1 ? '' : 's'} · puntúa cada caso para programar el siguiente repaso`
           : `${this.set.toUpperCase()} · ${count} caso${count === 1 ? '' : 's'} en práctica`,
       }),
     );
@@ -836,7 +844,7 @@ export class AlgorithmsView {
       );
     } else {
       caseBox.append(
-        button('👁 Ver caso y algoritmo', { className: 'link-btn' }, { action: 'reveal' }),
+        button('Ver caso y algoritmo', { className: 'link-btn' }, { action: 'reveal' }),
       );
     }
 
@@ -890,7 +898,7 @@ export class AlgorithmsView {
           h('span', { className: 'muted', textContent: '¿Qué tal lo sabes? ' }),
           ratingButtons(last.c.id, knowledgeOf(prefs, last.c.id), true),
         ),
-        button('✕ No cuenta (borrar este tiempo)', { className: 'link-btn' }, { action: 'undo' }),
+        button('No cuenta (borrar este tiempo)', { className: 'link-btn' }, { action: 'undo' }),
       );
     }
 
@@ -1062,7 +1070,7 @@ export class AlgorithmsView {
       button('← Volver a la lista', { className: 'link-btn' }, { action: 'exit' }),
       h('span', {
         className: 'muted',
-        textContent: `🔍 Reconocer ${this.set.toUpperCase()} · ${this.recogPool.length} casos · aciertos ${right}/${total} · ⌀ ${avg}`,
+        textContent: `Reconocer ${this.set.toUpperCase()} · ${this.recogPool.length} casos · aciertos ${right}/${total} · ⌀ ${avg}`,
       }),
     );
     const pic = h(
@@ -1094,12 +1102,12 @@ export class AlgorithmsView {
         textContent: '¿Qué caso es? Pulsa la opción o las teclas 1-4 (Esc para salir).',
       });
     } else if (answer.picked.id === c.id) {
-      feedback = h('p', { className: 'recog-ok', textContent: `✔ ¡Bien! ${formatMs(answer.ms)}` });
+      feedback = h('p', { className: 'recog-ok', textContent: `¡Bien! ${formatMs(answer.ms)}` });
     } else {
       feedback = h(
         'p',
         { className: 'recog-bad' },
-        `✘ Era ${caseTitle(c)} · `,
+        `Era ${caseTitle(c)} · `,
         h('code', { textContent: favoriteAlg(c, this.host.prefs()) }),
         ' ',
         replayButton(c.id, favoriteAlg(c, this.host.prefs())),
@@ -1140,7 +1148,7 @@ function notationPanel(): HTMLElement {
   const details = h(
     'details',
     { className: 'notation-details' },
-    h('summary', { textContent: '📖 Notación' }),
+    h('summary', { textContent: 'Notación' }),
     h('p', {
       className: 'notation-lead',
       textContent:

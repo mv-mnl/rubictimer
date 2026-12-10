@@ -215,8 +215,8 @@ export class CaseDetail {
       stats.count
         ? `⌀ ${formatStat(stats.recentMean)} · mejor ${formatStat(stats.best)} · ${stats.count} intentos`
         : 'Aún no lo has practicado',
-      review ? `📅 ${review}` : '',
-      recog !== null ? `🔍 ${recog} % reconocido` : '',
+      review ?? '',
+      recog !== null ? `${recog} % reconocido` : '',
     ].filter(Boolean);
 
     const head = h(
@@ -261,7 +261,7 @@ export class CaseDetail {
       this.community.status === 'loading'
         ? h('p', { className: 'muted', textContent: 'Cargando algoritmos de la comunidad…' })
         : this.community.status === 'error'
-          ? h('p', { className: 'muted', textContent: `⚠ ${this.community.message}` })
+          ? h('p', { className: 'muted', textContent: this.community.message })
           : '';
 
     const rows = this.rows(c).map((r) => {
@@ -279,7 +279,7 @@ export class CaseDetail {
       badges.append(
         h('span', {
           className: 'badge-ok',
-          textContent: '✔ Validado',
+          textContent: 'Validado',
           title: 'Comprobado con el simulador: resuelve este caso',
         }),
       );
@@ -299,7 +299,7 @@ export class CaseDetail {
         badges.append(
           h('span', {
             className: 'src community',
-            textContent: r.ownCommunity ? '👥 Compartido por ti' : `👥 ${r.author}`,
+            textContent: r.ownCommunity ? 'Compartido por ti' : `de ${r.author}`,
           }),
         );
       }
@@ -370,7 +370,7 @@ export class CaseDetail {
         'div',
         { className: 'detail-build' },
         button(
-          '🧊 Crear el mío con el cubo 3D',
+          'Crear el mío con el cubo 3D',
           {
             className: 'primary',
             title: 'Elige movimientos y comprueba con ▶ si resuelven el caso',
@@ -512,7 +512,7 @@ export class CaseDetail {
         if (!this.host.community.loggedIn) return this.host.requestLogin();
         await this.withServer(async () => {
           await this.host.community.publish(c.id, alg!);
-          this.say('✔ Compartido con la comunidad.');
+          this.say('Compartido con la comunidad.');
           await this.loadCommunity();
         });
         break;
@@ -571,14 +571,14 @@ export class CaseDetail {
       published
         ? `Ya lo había compartido ${published.author}: lo añadí a tus algoritmos como favorito.`
         : twin
-          ? `✔ Añadido como favorito con tu forma de escribirlo (hace los mismos giros que "${twin}", por eso no se comparte aparte).`
-          : '✔ Añadido a tus algoritmos como favorito.',
+          ? `Añadido como favorito con tu forma de escribirlo (hace los mismos giros que "${twin}", por eso no se comparte aparte).`
+          : 'Añadido a tus algoritmos como favorito.',
     );
     this.highlight = twin;
     if (!published && !twin && this.shareDraft && this.host.community.loggedIn) {
       await this.withServer(async () => {
         await this.host.community.publish(c.id, alg);
-        this.say('✔ Añadido como favorito y compartido con la comunidad.');
+        this.say('Añadido como favorito y compartido con la comunidad.');
         await this.loadCommunity();
       });
     }
@@ -605,7 +605,7 @@ export class CaseDetail {
     prefs.custom[c.id] = [...new Set([...(prefs.custom[c.id] ?? []), clean])];
     prefs.favorites[c.id] = clean;
     this.host.save();
-    this.say('✔ Guardado desde el cubo 3D en tus algoritmos como favorito.');
+    this.say('Guardado desde el cubo 3D en tus algoritmos como favorito.');
     // Si la ficha no está abierta (se guardó desde la lista o la práctica), refrescar la lista
     if (this.current) this.render();
     else this.host.changed();

@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#111418" />
     <title>Rubik Timer</title>
+    <meta name="color-scheme" content="dark" />
   </head>
   <body>
     <header class="toolbar">
       <nav class="view-switch" aria-label="Vista">
-        <button id="view-timer" type="button" class="active">⏱ Timer</button>
-        <button id="view-algs" type="button">🧩 Algoritmos</button>
+        <button id="view-timer" type="button" class="active">Timer</button>
+        <button id="view-algs" type="button">Algoritmos</button>
       </nav>
       <label>
         Evento
@@ -20,8 +21,12 @@
         Sesión
         <select id="session-select"></select>
       </label>
-      <button id="new-session" type="button" title="Nueva sesión">＋</button>
-      <button id="delete-session" type="button" title="Borrar sesión">🗑</button>
+      <button id="new-session" type="button" title="Nueva sesión" aria-label="Nueva sesión">
+        +
+      </button>
+      <button id="delete-session" type="button" title="Borrar sesión" aria-label="Borrar sesión">
+        −
+      </button>
       <label class="toggle">
         <input id="inspection-toggle" type="checkbox" />
         Inspección WCA

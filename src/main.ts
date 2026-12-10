@@ -176,9 +176,9 @@ function flushPendingRemote(): void {
 
 const SYNC_LABELS: Record<SyncStatus, string> = {
   local: '',
-  synced: '☁ Sincronizado',
-  pending: '☁ Guardando…',
-  offline: '⚠ Sin conexión',
+  synced: 'Sincronizado',
+  pending: 'Guardando…',
+  offline: 'Sin conexión',
 };
 
 function renderAccount(status: SyncStatus = sync.currentStatus): void {
@@ -189,7 +189,7 @@ function renderAccount(status: SyncStatus = sync.currentStatus): void {
     status === 'offline'
       ? 'No se pudo conectar con el servidor. Los datos están guardados en este navegador y se subirán al reconectar.'
       : '';
-  els.accountBtn.textContent = account ? `👤 ${account.username}` : 'Iniciar sesión';
+  els.accountBtn.textContent = account ? account.username : 'Iniciar sesión';
   els.accountGuest.hidden = !!account;
   els.accountUser.hidden = !account;
   if (account) {

@@ -241,12 +241,12 @@ export class AlgBuilder {
             'div',
             { className: 'builder-edit' },
             button('⌫ Deshacer', {}, { action: 'undo' }),
-            button('🗑 Limpiar', {}, { action: 'clear' }),
+            button('Limpiar', {}, { action: 'clear' }),
           ),
           h(
             'div',
             { className: 'builder-save' },
-            button('💾 Guardar en mis algoritmos', { className: 'primary' }, { action: 'save' }),
+            button('Guardar en mis algoritmos', { className: 'primary' }, { action: 'save' }),
           ),
           this.messageEl,
         ),
@@ -275,7 +275,7 @@ export class AlgBuilder {
     );
     if (document.activeElement !== this.inputEl) this.inputEl.value = this.moves.join(' ');
 
-    this.playBtn.textContent = this.playing ? '⏸ Pausa' : '▶ Reproducir';
+    this.playBtn.textContent = this.playing ? 'Pausa' : '▶ Reproducir';
     this.progressEl.textContent = this.moves.length
       ? `Movimiento ${this.pos} de ${this.moves.length} · ${moveCount(this.moves.join(' '))} mov. (HTM)`
       : '';
@@ -293,7 +293,7 @@ export class AlgBuilder {
       case 'empty':
         return ['Añade movimientos y pulsa ▶ para ver si resuelve el caso.'];
       case 'solved':
-        return ['✔ ¡Funciona! Resuelve el caso.'];
+        return ['¡Funciona! Resuelve el caso.'];
       case 'post-auf':
         return [
           `Casi: al final falta ${v.auf} para alinear la última capa. `,
@@ -309,7 +309,7 @@ export class AlgBuilder {
           ),
         ];
       case 'wrong':
-        return ['✘ Todavía no resuelve el caso.'];
+        return ['Todavía no resuelve el caso.'];
     }
   }
 

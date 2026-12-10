@@ -1,11 +1,6 @@
 /** Piezas de interfaz compartidas por la lista de algoritmos y la ficha de un caso. */
 import type { AlgCase } from '../algorithms/cfop';
-import {
-  KNOWLEDGE_LABEL,
-  KNOWLEDGE_LEVELS,
-  type Knowledge,
-  type KnowledgeFilter,
-} from '../algorithms/trainer';
+import { KNOWLEDGE_LABEL, KNOWLEDGE_LEVELS, type KnowledgeFilter } from '../algorithms/trainer';
 import { renderCaseDiagram } from './algDiagram';
 
 /** Diagramas ya dibujados (son caros de generar y no cambian). */
@@ -54,8 +49,6 @@ export function replayButton(caseId: string, alg: string, label = '▶ 3D'): HTM
   );
 }
 
-export const LEVEL_ICON: Record<Knowledge, string> = { good: '🟢', medium: '🟡', bad: '🔴' };
-
 /** Botones Bien / Medio / Mal de un caso. `keys` muestra los atajos 1-2-3. */
 export function ratingButtons(caseId: string, current: KnowledgeFilter, keys = false): HTMLElement {
   return h(
@@ -63,7 +56,7 @@ export function ratingButtons(caseId: string, current: KnowledgeFilter, keys = f
     { className: 'rating', role: 'group', ariaLabel: '¿Cuánto lo sabes?' },
     ...KNOWLEDGE_LEVELS.map((level, i) =>
       button(
-        `${LEVEL_ICON[level]} ${KNOWLEDGE_LABEL[level]}${keys ? ` (${i + 1})` : ''}`,
+        `${KNOWLEDGE_LABEL[level]}${keys ? ` ${i + 1}` : ''}`,
         {
           className: `rate level-${level}${current === level ? ' active' : ''}`,
           title:
